@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>genius kids academy compitition</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#4f46e5', /* Indigo 600 */
+                        secondary: '#9333ea', /* Purple 600 */
+                    },
+                    fontFamily: {
+                        sans: ['Tajawal', 'sans-serif'],
+                        cairo: ['Cairo', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+
+<body class="bg-gray-50 text-gray-800 min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-2 space-x-reverse">
+                <img src="assets/img/logo.jpg" alt="Logo" class="h-10 w-10 rounded-full object-cover">
+                <span class="text-2xl font-bold text-primary font-cairo">🧮 genius kids academy compitition</span>
+            </div>
+            <div id="user-info" class="hidden flex items-center gap-4">
+                <span id="display-name" class="font-bold text-gray-700"></span>
+                <button id="logout-btn" class="text-sm text-red-500 hover:text-red-700 transition">تسجيل الخروج</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow container mx-auto px-4 py-8 relative">
+
+        <!-- Loading Spinner -->
+        <div id="loading" class="hidden absolute inset-0 bg-white/80 z-[60] flex items-center justify-center">
+            <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+        </div>
+
+        <!-- 1. Login Section -->
+        <section id="login-section" class="max-w-md mx-auto bg-white p-8 rounded-2xl shadow-lg mt-10">
+            <div class="flex flex-col items-center mb-6">
+                <img src="assets/img/logo.jpg" alt="Genius Kids Academy"
+                    class="w-32 h-32 rounded-full shadow-md mb-4 object-cover border-4 border-primary/20">
+                <h2 class="text-2xl font-bold text-center font-cairo text-gray-800">تسجيل الدخول للمتسابق</h2>
+            </div>
+            <form id="login-form" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">اسم المستخدم</label>
+                    <input type="text" id="username"
+                        class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none transition"
+                        required placeholder="User123">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">كلمة المرور</label>
+                    <input type="password" id="password"
+                        class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-primary focus:border-primary outline-none transition"
+                        required placeholder="••••••">
+                </div>
+                <div id="login-error" class="text-red-500 text-sm hidden"></div>
+                <button type="submit"
+                    class="w-full bg-gradient-to-r from-primary to-secondary text-white font-bold py-3 rounded-lg hover:opacity-90 transition transform hover:scale-[1.02]">دخول</button>
+            </form>
+        </section>
+
+
+        <!-- NEW: 1.5. Terms Modal -->
+        <div id="terms-modal"
+            class="hidden fixed inset-0 bg-gray-900 bg-opacity-75 z-[70] flex items-center justify-center p-4">
+            <section id="terms-section" class="max-w-2xl bg-white p-8 rounded-2xl shadow-lg w-full">
+                <h2 class="text-2xl font-bold text-center mb-6 font-cairo text-gray-800">⚠️ شروط وتعليمات البطولة</h2>
+                <ul class="space-y-4 text-lg text-gray-700 mb-8">
+                    <li class="flex items-start">
+                        <span class="font-bold text-primary ml-2">⏱️</span>
+                        <span>الوقت محدد، يرجى التركيز جيدًا أثناء حل العمليات.</span>
+                    </li>
+                    <li class="flex items-start">
+                        <span class="font-bold text-primary ml-2">🔐</span>
+                        <span>الدخول مسموح مرة واحدة فقط، تأكد من جاهزيتك قبل البدء.</span>
+                    </li>
+                    <li class="flex items-start">
+                        <span class="font-bold text-primary ml-2">▶️</span>
+                        <span>عند بدء الاختبار يجب إكمال جميع العمليات، لا يمكن الخروج أو إعادة المحاولة.</span>
+                    </li>
+                    <li class="flex items-start">
+                        <span class="font-bold text-primary ml-2">➡️</span>
+                        <span>بعد إكمال الجداول الأولى، اضغط على «التالي» للانتقال إلى الجداول الموالية، إلى غاية إتمام
+                            جميع الجداول.</span>
+                    </li>
+                    <li class="flex items-start">
+                        <span class="font-bold text-primary ml-2">⭐</span>
+                        <span>كل عملية صحيحة تحتسب بنقطة واحدة.</span>
+                    </li>
+                </ul>
+                <button id="agree-terms-btn"
+                    class="w-full bg-green-600 text-white font-bold py-3 rounded-lg hover:bg-green-700 transition">أوافق
+                    على الشروط</button>
+            </section>
+        </div>
+
+
+        <!-- 2. Choice Section (Training vs Championship) -->
+        <section id="choice-section" class="hidden max-w-2xl mx-auto text-center mt-10">
+            <div class="bg-white p-10 rounded-3xl shadow-xl border border-gray-100">
+                <h1 class="text-3xl font-bold text-gray-800 mb-6 font-cairo">كيف تود البدء اليوم؟</h1>
+                <p class="text-gray-600 mb-10 text-lg">اختر "بداية البطولة" للمشاركة الرسمية، أو "التدريب" لصقل مهاراتك
+                    دون قيود.</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Training Option -->
+                    <button id="choose-training-btn"
+                        class="flex flex-col items-center p-8 bg-blue-50 hover:bg-blue-100 border-2 border-blue-200 rounded-2xl transition transform hover:scale-105 group">
+                        <div class="text-5xl mb-4 group-hover:animate-bounce">🧠</div>
+                        <span class="text-2xl font-bold text-blue-700 font-cairo">بداية التدريب</span>
+                        <span class="text-sm text-blue-500 mt-2">تدريب غير محدود، لا تحتسب النتائج</span>
+                    </button>
+
+                    <!-- Championship Option -->
+                    <button id="choose-championship-btn"
+                        class="flex flex-col items-center p-8 bg-indigo-50 hover:bg-indigo-100 border-2 border-indigo-200 rounded-2xl transition transform hover:scale-105 group">
+                        <div class="text-5xl mb-4 group-hover:animate-pulse">🏆</div>
+                        <span class="text-2xl font-bold text-indigo-700 font-cairo">بداية البطولة</span>
+                        <span class="text-sm text-indigo-500 mt-2">محاولة واحدة فقط، تحتسب رسمياً</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Welcome / Countdown Section -->
+        <section id="welcome-section" class="hidden max-w-4xl mx-auto text-center mt-10">
+            <div class="bg-white p-10 rounded-3xl shadow-xl border border-gray-100">
+                <h1 class="text-4xl font-bold text-primary mb-4 font-cairo">مرحباً بك في البطولة!</h1>
+                <p class="text-xl text-gray-600 mb-8">استعد، سوف تبدأ المنافسة قريباً.</p>
+
+                <div id="tournament-status-message" class="text-lg font-medium text-gray-500 mb-6">جاري التحقق من حالة
+                    البطولة...</div>
+
+                <button id="back-to-menu-btn"
+                    class="hidden mt-6 bg-indigo-600 text-white font-bold py-3 px-10 rounded-lg hover:bg-indigo-700 transition transform hover:scale-105">
+                    الرجوع إلى القائمة
+                </button>
+
+                <div id="countdown-container" class="hidden mb-8">
+                    <div class="text-sm text-gray-500 mb-2">الوقت المتبقي للبدء</div>
+                    <div id="countdown-timer"
+                        class="text-6xl font-black text-secondary font-mono tracking-wider tabular-nums">00:00:00</div>
+                </div>
+
+                <button id="start-exam-btn"
+                    class="hidden bg-green-600 text-white text-2xl font-bold py-4 px-12 rounded-full shadow-lg hover:bg-green-700 hover:shadow-xl transition transform hover:scale-105 animate-pulse">
+                    ابدأ البطولة الآن 🚀
+                </button>
+            </div>
+        </section>
+
+        <!-- 3. Exam Interface Section -->
+        <section id="exam-section" class="hidden max-w-6xl mx-auto">
+            <!-- Exam Header -->
+            <div
+                class="flex justify-between items-center bg-indigo-900 text-white p-4 rounded-t-xl shadow-md mb-4 sticky top-[72px] z-40">
+                <div class="text-lg font-bold"><span id="exam-mode-badge"
+                        class="hidden bg-yellow-400 text-yellow-900 px-2 py-0.5 rounded text-xs ml-2 align-middle">وضع
+                        التدريب</span> جدول <span id="current-table-display">1</span> / 10</div>
+                <div class="text-2xl font-bold font-mono bg-indigo-800 px-4 py-1 rounded-lg border border-indigo-700"
+                    id="exam-timer">10:00</div>
+            </div>
+
+            <!-- Operations Grid -->
+            <div class="overflow-x-auto pb-4">
+                <div id="operations-container"
+                    class="grid grid-cols-2 md:grid-cols-5 lg:grid-cols-10 gap-4 mb-8 min-w-[1000px]">
+                    <!-- Operations will be injected here via JS -->
+                </div>
+            </div>
+
+            <!-- Navigation Actions -->
+            <div class="flex justify-between items-center mt-6">
+                <!-- No Previous Button as per requirements ("لا يمكن الرجوع للجدول السابق") - but leaving space or maybe a progress bar -->
+                <div class="w-1/3 bg-gray-200 rounded-full h-2.5 dark:bg-gray-700">
+                    <div id="progress-bar" class="bg-primary h-2.5 rounded-full" style="width: 10%"></div>
+                </div>
+
+                <button id="next-table-btn"
+                    class="bg-primary text-white font-bold py-3 px-8 rounded-lg hover:bg-indigo-700 transition flex items-center gap-2">
+                    التالي
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                    </svg>
+                </button>
+
+                <button id="submit-exam-btn"
+                    class="hidden bg-green-600 text-white font-bold py-3 px-8 rounded-lg hover:bg-green-700 transition">
+                    إنهاء الاختبار ✅
+                </button>
+            </div>
+        </section>
+
+        <!-- 5. Result/Finished Section -->
+        <section id="finished-section" class="hidden max-w-2xl mx-auto text-center mt-20">
+            <div class="bg-white p-12 rounded-3xl shadow-2xl">
+                <div id="finish-icon" class="text-6xl mb-4">🎉</div>
+                <h2 id="finish-title" class="text-3xl font-bold text-gray-800 mb-4 font-cairo">تم إرسال إجاباتك بنجاح!
+                </h2>
+                <p id="finish-message" class="text-gray-600 text-lg">شكراً لمشاركتك. سيتم إعلان النتائج من قبل الإدارة.
+                </p>
+
+                <div id="training-result-container"
+                    class="hidden mt-6 p-6 bg-blue-50 rounded-2xl border-2 border-blue-100">
+                    <div class="text-blue-800 font-bold text-xl mb-2">نتيجتك في التدريب</div>
+                    <div class="text-4xl font-black text-blue-600 mb-4"><span id="training-score">0</span> / <span
+                            id="training-total">0</span></div>
+                    <button id="retry-training-btn"
+                        class="bg-blue-600 text-white font-bold py-3 px-8 rounded-xl hover:bg-blue-700 transition transform hover:scale-105">
+                        إعادة المحاولة 🔄
+                    </button>
+                </div>
+
+                <div class="mt-8 flex flex-col gap-4 items-center">
+                    <button id="back-to-choice-btn" class="hidden text-indigo-600 font-bold hover:underline">العودة
+                        لقائمة الاختيار</button>
+                    <button id="finished-logout-btn" class="text-red-500 text-sm hover:underline">تسجيل الخروج</button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t mt-auto py-6">
+        <div class="container mx-auto text-center text-gray-500 text-sm">
+            &copy; 2026 Soroban Championship Platform. All rights reserved.
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <!-- JS files logic will be added next -->
+    <script type="module" src="assets/js/app.js"></script>
+    <script>
+        // Check if module loaded. Modules are deferred by default.
+        window.addEventListener('load', () => {
+            if (typeof init === 'undefined' && !document.getElementById('welcome-section').offsetParent) {
+                console.warn("Student App module check: If the page is blank or login doesn't work, ensure you are running through a web server (localhost) or check CORS settings.");
+            }
+        });
+    </script>
+</body>
+
+</html>
